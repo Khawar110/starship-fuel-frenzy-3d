@@ -1,21 +1,27 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Starship Rush</title><style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#16002e;color:#fff;font-family:Arial;text-align:center}#game{position:relative;width:min(100vw,560px);height:100vh;margin:auto;background:url(poster.webp) center/cover;overflow:hidden;box-shadow:0 0 40px #000}
-#shade{position:absolute;inset:0;background:linear-gradient(#0008,transparent 35%,transparent 65%,#0007)}#ui{position:relative;z-index:5;padding:14px;text-shadow:0 3px 8px #000}button{font-size:21px;padding:12px 28px;border:0;border-radius:16px;background:#ff7a00;color:#fff;font-weight:bold;box-shadow:0 6px 20px #0008}
-#rocket{position:absolute;z-index:4;left:50%;bottom:7%;font-size:92px;transform:translateX(-50%);filter:drop-shadow(0 12px 8px #0009);transition:left .16s}.item{position:absolute;z-index:3;font-size:48px;filter:drop-shadow(0 6px 5px #000)}#road{position:absolute;left:12%;right:12%;bottom:-10%;height:62%;background:repeating-linear-gradient(#ffffff55 0 8px,transparent 8px 54px);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:.45}
-</style></head><body><div id=game><div id=shade></div><div id=road></div><div id=ui><h1>Starship Rush</h1><h2 id=h>Score 0 | Coins 0 | Lives 3</h2><button id=btn onclick=start()>Start Race</button><p>Left Right ya swipe. Coins pakro, rocks se bacho.</p></div><div id=rocket>🚀</div></div><script>
-let lane=1,score=0,coins=0,lives=3,run=false,items=[],last=performance.now(),spawnT=0;
-const lanes=[22,50,78],rocket=document.getElementById('rocket'),game=document.getElementById('game');
-function start(){lane=1;score=0;coins=0;lives=3;run=true;items.forEach(o=>o.el.remove());items=[];document.getElementById('btn').style.display='none';place()}
-function place(){rocket.style.left=lanes[lane]+'%'}
-function move(d){lane=Math.max(0,Math.min(2,lane+d));place()}
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Starship Rush</title><style>body{margin:0;background:#16002e;color:#fff;font-family:Arial;text-align:center}canvas{width:min(100vw,560px);height:100vh;display:block;margin:auto;background:linear-gradient(#1b0050,#6b168a 45%,#d95d12)}#ui{position:fixed;top:0;left:0;right:0;text-shadow:0 3px 8px #000}button{font-size:21px;padding:12px 28px;border:0;border-radius:16px;background:#ff7a00;color:#fff;font-weight:bold}</style></head><body><div id=ui><h1>Starship Rush</h1><h2 id=h>Score 0 | Coins 0 | Lives 3</h2><button id=btn onclick=start()>Start Race</button><p>Left Right ya swipe. Coins pakro, rocks se bacho.</p></div><canvas id=c width=560 height=900></canvas><script>
+let c=document.getElementById('c'),g=c.getContext('2d'),lane=1,x=280,score=0,coins=0,lives=3,run=false,items=[],last=performance.now(),spawnT=0,road=0;
+const lanes=[130,280,430];
+function start(){lane=1;score=0;coins=0;lives=3;run=true;items=[];document.getElementById('btn').style.display='none'}
+function move(d){lane=Math.max(0,Math.min(2,lane+d))}
 addEventListener('keydown',e=>{if(e.key=='ArrowLeft')move(-1);if(e.key=='ArrowRight')move(1)});
 let sx=0;addEventListener('touchstart',e=>sx=e.touches[0].clientX);addEventListener('touchend',e=>{let d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>25)move(d>0?1:-1)});
-function spawn(){let coin=Math.random()<.6;let el=document.createElement('div');el.className='item';el.textContent=coin?'🪙':'☄️';let l=Math.floor(Math.random()*3);el.style.left=lanes[l]+'%';el.style.top='28%';game.appendChild(el);items.push({el,l,coin,y:28})}
+function spawn(){items.push({lane:Math.floor(Math.random()*3),y:250,coin:Math.random()<.6})}
 function end(){run=false;let b=document.getElementById('btn');b.style.display='inline-block';b.textContent='Race Again';alert('Game Over. Score '+Math.floor(score)+' Coins '+coins)}
-function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;if(run){score+=dt*25;spawnT-=dt;if(spawnT<=0){spawn();spawnT=.75}
-for(let i=items.length-1;i>=0;i--){let o=items[i];o.y+=dt*34;o.el.style.top=o.y+'%';o.el.style.transform='translateX(-50%) scale('+(.45+o.y/90)+')';
-if(o.y>76&&o.y<88&&o.l==lane){if(o.coin){coins++;score+=50}else{lives--;score=Math.max(0,score-30);if(lives<=0)end()}o.el.remove();items.splice(i,1);continue}
-if(o.y>102){o.el.remove();items.splice(i,1)}}}
+function draw(){g.clearRect(0,0,560,900);
+for(let i=0;i<90;i++){g.fillStyle='#fff';g.fillRect((i*73)%560,(i*119)%360,2,2)}
+g.fillStyle='#ff8a3d';g.beginPath();g.arc(470,105,48,0,7);g.fill();g.fillStyle='#c94f12';g.beginPath();g.arc(455,92,12,0,7);g.fill();
+g.fillStyle='#3d145f';g.beginPath();g.moveTo(0,390);g.lineTo(90,285);g.lineTo(175,390);g.lineTo(285,300);g.lineTo(390,390);g.lineTo(480,290);g.lineTo(560,390);g.lineTo(560,900);g.lineTo(0,900);g.fill();
+g.fillStyle='#8a3b12';g.beginPath();g.moveTo(235,360);g.lineTo(325,360);g.lineTo(560,900);g.lineTo(0,900);g.fill();
+g.strokeStyle='#ffd166';g.lineWidth=5;[-1,0,1].forEach(n=>{g.beginPath();g.moveTo(280+n*28,360);g.lineTo(280+n*185,900);g.stroke()});
+g.fillStyle='#ffffffaa';for(let i=0;i<9;i++){let y=380+((i*70+road)%520),w=4+(y-360)/18;g.fillRect(278-w/2,y,w,28)}
+items.forEach(o=>{let p=(o.y-250)/650,ix=280+(lanes[o.lane]-280)*p,s=18+p*58;g.font=s+'px Arial';g.textAlign='center';g.fillText(o.coin?'🪙':'☄️',ix,o.y)});
+x+=(lanes[lane]-x)*.18;g.save();g.translate(x,760);g.rotate((lanes[lane]-x)*-.0015);
+g.font='92px Arial';g.textAlign='center';g.fillText('🚀',0,35);g.font='54px Arial';g.fillText('🐱',0,-58);g.restore();
 document.getElementById('h').textContent='Score '+Math.floor(score)+' | Coins '+coins+' | Lives '+lives}
-requestAnimationFrame(loop);place();
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;road+=dt*260;
+if(run){score+=dt*25;spawnT-=dt;if(spawnT<=0){spawn();spawnT=.72}
+for(let i=items.length-1;i>=0;i--){let o=items[i];o.y+=dt*330;
+if(o.y>720&&o.y<800&&o.lane==lane){if(o.coin){coins++;score+=50}else{lives--;score=Math.max(0,score-30);if(lives<=0)end()}items.splice(i,1);continue}
+if(o.y>930)items.splice(i,1)}}
+draw()}requestAnimationFrame(loop);
 </script></body></html>
